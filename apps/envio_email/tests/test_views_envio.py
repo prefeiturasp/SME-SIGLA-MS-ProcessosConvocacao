@@ -155,5 +155,7 @@ def test_envio_email_create_quando_servico_levanta_excecao_retorna_500(
     resposta = authenticated_client.post(url, dados_requisicao, format="json")
 
     assert resposta.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
-    assert "detail" in resposta.data
-    assert "duplicado@test.com" in resposta.data["detail"]
+    assert (
+        resposta.data["detail"]
+        == "Erro ao iniciar processamento de envio de e-mail."
+    )
