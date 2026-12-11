@@ -2,7 +2,6 @@
 
 from django.apps import AppConfig
 
-
 class ProcessosConfig(AppConfig):
     """App de processos de convocação."""
 
@@ -12,6 +11,7 @@ class ProcessosConfig(AppConfig):
     def ready(self) -> None:
         """Importa Celery e signals na inicialização do Django."""
         try:  # noqa: SIM105
-            pass
+            from config import celery_app
         except Exception:
             pass
+        import processos.signals
