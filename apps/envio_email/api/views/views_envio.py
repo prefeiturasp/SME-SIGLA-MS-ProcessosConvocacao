@@ -87,6 +87,6 @@ class EnvioEmailViewSet(
                 "Erro ao iniciar processamento de envio de e-mail: %s", exc
             )
             return Response(
-                {"detail": str(exc)},
+                {"detail": "Erro ao iniciar processamento de envio de email."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

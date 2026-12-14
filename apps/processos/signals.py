@@ -21,6 +21,14 @@ def processo_convocacao_post_save(
     sender: Any, instance: ProcessoConvocacao, created: bool, **kwargs: Any
 ) -> None:
     """Sinaliza EM_ANDAMENTO ao MS-Concursos quando o processo é criado."""
+    logger.info(
+        "processo_convocacao_post_save | "
+        f"correlation_id={get_correlation_id()} "
+        f"concurso_uuid={instance.concurso_uuid} "
+        f"processo_uuid={instance.uuid} "
+        f"created={created} "
+        f"kwargs={kwargs} "
+    )
     if not created:
         return
     try:

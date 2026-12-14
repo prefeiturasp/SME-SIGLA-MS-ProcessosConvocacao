@@ -2,6 +2,10 @@
 
 import os
 
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings_test")
+os.environ.setdefault("SECRET_KEY", "secret_key")
+os.environ.setdefault("DB_PASSWORD", "postgres")
+
 from .settings import *  # noqa: F403
 from .settings import ELASTIC_APM as _ELASTIC_APM
 

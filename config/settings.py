@@ -17,10 +17,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Adiciona a pasta 'apps' ao sys.path do Python
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -105,7 +103,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -165,7 +163,12 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 CORS_ALLOW_CREDENTIALS = True
 
 # DRF settings
@@ -183,11 +186,10 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
+        "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        # 'rest_framework.permissions.IsAuthenticated',
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
@@ -293,8 +295,22 @@ ELASTIC_APM = {
     ),
     "RECORDING": True,
     "TRANSACTIONS_ROOT_UNNAMED": True,
-    "CAPTURE_BODY": "all",
-    "CAPTURE_HEADERS": True,
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
+    == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "authorization",
+        "api_key",
+        "x-api-key",
+        "cookie",
+        "set-cookie",
+        "cpf",
+        "email",
+    ],
     "CAPTURE_ERRORS": True,
     "CAPTURE_PERFORMANCE": True,
     "CAPTURE_TRANSACTIONS": True,
@@ -424,27 +440,24 @@ CELERY_TASK_DEFAULT_QUEUE = "processos_convocacao"
 
 
 # MS URLs e API Keys
-API_KEY = os.environ.get("API_KEY", "api-key-processos-convocacao")
+API_KEY = os.environ.get("API_KEY", "")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 CANDIDATOS_API_URL = os.environ.get("CANDIDATOS_API_URL", "").rstrip("/")
-CANDIDATOS_API_KEY = os.environ.get("CANDIDATOS_API_KEY", "api-key-candidatos")
+CANDIDATOS_API_KEY = os.environ.get("CANDIDATOS_API_KEY", "")
 
 AGENDA_API_URL = os.environ.get("AGENDAS_API_URL", "").rstrip("/")
-AGENDA_API_KEY = os.environ.get("AGENDA_API_KEY", "api-key-agenda")
+AGENDA_API_KEY = os.environ.get("AGENDA_API_KEY", "")
 
 ESCOLHAS_API_URL = os.environ.get("ESCOLHAS_API_URL", "").rstrip("/")
-ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "api-key-escolhas")
+ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "")
 
 CONCURSOS_API_URL = os.environ.get("CONCURSOS_API_URL", "").rstrip("/")
-CONCURSOS_API_KEY = os.environ.get("CONCURSOS_API_KEY", "api-key-concursos")
+CONCURSOS_API_KEY = os.environ.get("CONCURSOS_API_KEY", "")
 
 MS_URL = os.environ.get("MS_URL", "").rstrip("/")
 
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY",
-    os.environ.get("SECRET_KEY", "fallback-só-dev"),
-)
+JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY", SECRET_KEY)
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,

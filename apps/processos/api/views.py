@@ -219,7 +219,7 @@ class ProcessoConvocacaoViewSet(viewsets.ModelViewSet):
         except (CandidatosServiceError, EscolhasServiceError) as exc:
             logger.exception("Erro ao montar histórico de candidatos: %s", exc)
             return Response(
-                {"detail": str(exc)},
+                {"detail": "Erro ao montar histórico de candidatos."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
@@ -361,9 +361,13 @@ class ProcessoConvocacaoViewSet(viewsets.ModelViewSet):
             ProcessoConvocacaoService().excluir_processo_e_dependencias(
                 processo=processo,
             )
-        except ProcessoServiceError as exc:
+        except ProcessoServiceError:
+            logger.exception(
+                "Erro ao excluir processo de convocação "
+                "{processo.uuid}: {exc}",
+            )
             return Response(
-                {"detail": str(exc)},
+                {"detail": "Erro ao excluir processo de convocação."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
