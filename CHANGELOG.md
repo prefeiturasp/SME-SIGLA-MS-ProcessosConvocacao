@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-30
+
+### Alterado
+- `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` passam a ser lidos das variáveis de
+  ambiente `DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS` (com fallback
+  para `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS`). Os valores são listas
+  separadas por vírgula, o que permite um host e uma origem por ambiente
+  (QA, homologação e produção) sem alterar o código.
+- `env.example` documenta `DJANGO_ALLOWED_HOSTS` e
+  `DJANGO_CSRF_TRUSTED_ORIGINS` no lugar da lista fixa anterior.
+
+### Segurança
+- Hosts permitidos e origens CSRF de QA e homologação deixam de ficar
+  hardcoded em `config/settings.py` e passam a ser definidos só no ambiente
+  de cada deployment.
+
 ## [1.0.0] - 2026-12-28
 
 Primeira versão de produção do Módulo Processos de Convocação da SIGLA (SME/PMSP).
@@ -83,4 +99,5 @@ registram escolha.
 - Registro de auditoria das alterações de negócio, garantindo rastreabilidade
   operacional de processos, cargos e envios de e-mail.
 
+[1.0.1]: https://github.com/prefeiturasp/SME-SIGLA-MS-ProcessosConvocacao/releases/tag/1.0.1
 [1.0.0]: https://github.com/prefeiturasp/SME-SIGLA-MS-ProcessosConvocacao/releases/tag/1.0.0
