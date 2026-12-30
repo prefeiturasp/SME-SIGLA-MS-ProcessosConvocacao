@@ -87,6 +87,8 @@ class EnvioEmailViewSet(
                 "Erro ao iniciar processamento de envio de e-mail: %s", exc
             )
             return Response(
-                {"detail": "Erro ao iniciar processamento de envio de email."},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                {
+                    "detail": "Erro ao iniciar processamento de envio de e-mail."  # NOQA: E501
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )

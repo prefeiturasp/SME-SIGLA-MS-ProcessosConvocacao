@@ -9,44 +9,51 @@ from django.utils import timezone
 
 
 CORPO_POR_TIPO = {
-    'CONVOCACAO': 'email_convocacao_padrao.html',
-    'VAGAS': 'email_vagas_padrao.html',
-    'RESULTADOS': 'email_resultados_padrao.html',
+    "CONVOCACAO": "email_convocacao_padrao.html",
+    "VAGAS": "email_vagas_padrao.html",
+    "RESULTADOS": "email_resultados_padrao.html",
 }
 
 
 def _ler_corpo_template(nome_arquivo: str) -> str:
-    path = Path(settings.BASE_DIR) / 'templates' / 'email' / nome_arquivo
-    return path.read_text(encoding='utf-8')
+    path = Path(settings.BASE_DIR) / "templates" / "email" / nome_arquivo
+    return path.read_text(encoding="utf-8")
 
 
 def criar_conteudos_iniciais(apps, schema_editor):
-    EnvioEmailConteudo = apps.get_model('processos', 'EnvioEmailConteudo')
+    EnvioEmailConteudo = apps.get_model("processos", "EnvioEmailConteudo")
     agora = timezone.now()
     for tipo, arquivo in CORPO_POR_TIPO.items():
+        gabarito = _ler_corpo_template(arquivo)
+        registro = EnvioEmailConteudo.objects.filter(tipo=tipo).first()
+        if registro:
+            registro.conteudo_gabarito = gabarito
+            registro.atualizado_em = agora
+            registro.save(update_fields=["conteudo_gabarito", "atualizado_em"])
+            continue
         EnvioEmailConteudo.objects.create(
             uuid=uuid.uuid4(),
             tipo=tipo,
-            conteudo_gabarito=_ler_corpo_template(arquivo),
+            conteudo_gabarito=gabarito,
             criado_em=agora,
             atualizado_em=agora,
         )
 
 
 def remover_conteudos_iniciais(apps, schema_editor):
-    EnvioEmailConteudo = apps.get_model('processos', 'EnvioEmailConteudo')
+    EnvioEmailConteudo = apps.get_model("processos", "EnvioEmailConteudo")
     EnvioEmailConteudo.objects.filter(
-        tipo__in=['CONVOCACAO', 'VAGAS', 'RESULTADOS'],
+        tipo__in=["CONVOCACAO", "VAGAS", "RESULTADOS"],
     ).delete()
 
 
 def zerar_conteudo(apps, schema_editor):
-    EnvioEmailConteudo = apps.get_model('processos', 'EnvioEmailConteudo')
-    EnvioEmailConteudo.objects.all().update(conteudo='')
+    EnvioEmailConteudo = apps.get_model("processos", "EnvioEmailConteudo")
+    EnvioEmailConteudo.objects.all().update(conteudo="")
 
 
 def restaurar_conteudo(apps, schema_editor):
-    EnvioEmailConteudo = apps.get_model('processos', 'EnvioEmailConteudo')
+    EnvioEmailConteudo = apps.get_model("processos", "EnvioEmailConteudo")
     for registro in EnvioEmailConteudo.objects.all():
         if registro.conteudo_gabarito:
             conteudo = registro.conteudo_gabarito
@@ -54,7 +61,9 @@ def restaurar_conteudo(apps, schema_editor):
             conteudo = _ler_corpo_template(CORPO_POR_TIPO[registro.tipo])
         else:
             continue
-        EnvioEmailConteudo.objects.filter(pk=registro.pk).update(conteudo=conteudo)
+        EnvioEmailConteudo.objects.filter(pk=registro.pk).update(
+            conteudo=conteudo
+        )
 
 
 def aplicar_conteudos(apps, schema_editor):
@@ -77,7 +86,10 @@ class Migration(migrations.Migration):
             model_name="envioemailconteudo",
             name="assunto",
             field=models.CharField(
-                blank=True, default="", max_length=255, verbose_name="Assunto do e-mail"
+                blank=True,
+                default="",
+                max_length=255,
+                verbose_name="Assunto do e-mail",
             ),
         ),
         migrations.AlterField(
