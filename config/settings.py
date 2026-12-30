@@ -20,15 +20,20 @@ sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "0.0.0.0",
-    "qa-api-sigla.sme.prefeitura.sp.gov.br",
-    "hom-api-sigla.sme.prefeitura.sp.gov.br",
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0"),
+    ).split(",")
+    if host.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
-    "https://qa-api-sigla.sme.prefeitura.sp.gov.br",
-    "https://hom-api-sigla.sme.prefeitura.sp.gov.br",
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        os.environ.get("CSRF_TRUSTED_ORIGINS", ""),
+    ).split(",")
+    if origin.strip()
 ]
 
 # Application definition
