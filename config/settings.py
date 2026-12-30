@@ -357,7 +357,7 @@ As demais listagens retornam um array simples.
 SPECTACULAR_SETTINGS = {
     "TITLE": "Processos Convocação Sigla API",
     "DESCRIPTION": DESCRICAO_API,
-    "VERSION": "1.0.0",
+    "VERSION": "1.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {

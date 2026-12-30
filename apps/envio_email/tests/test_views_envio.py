@@ -137,10 +137,10 @@ def test_envio_email_criacao_corpo_invalido(
 
 
 @patch("envio_email.api.views.views_envio.iniciar_processamento_envio")
-def test_envio_email_create_quando_servico_levanta_excecao_retorna_500(
+def test_envio_email_create_quando_servico_levanta_excecao_retorna_400(
     mock_iniciar, authenticated_client, processo_convocacao
 ):
-    """Exceção em iniciar_processamento_envio retorna 500 na view."""
+    """Exceção em iniciar_processamento_envio retorna 400 na view."""
     mock_iniciar.side_effect = Exception(
         "Email duplicado entre candidatos: duplicado@test.com"
     )
@@ -154,7 +154,7 @@ def test_envio_email_create_quando_servico_levanta_excecao_retorna_500(
     }
     resposta = authenticated_client.post(url, dados_requisicao, format="json")
 
-    assert resposta.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert resposta.status_code == status.HTTP_400_BAD_REQUEST
     assert (
         resposta.data["detail"]
         == "Erro ao iniciar processamento de envio de e-mail."
