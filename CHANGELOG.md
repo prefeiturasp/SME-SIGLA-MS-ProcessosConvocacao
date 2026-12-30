@@ -15,11 +15,15 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (QA, homologação e produção) sem alterar o código.
 - `env.example` documenta `DJANGO_ALLOWED_HOSTS` e
   `DJANGO_CSRF_TRUSTED_ORIGINS` no lugar da lista fixa anterior.
+- `/api/docs/` e `/api/schema/` passam a ser servidos sem autenticação
+  (`SERVE_AUTHENTICATION` vazio e `SERVE_PERMISSIONS` com `AllowAny`).
 
 ### Segurança
 - Hosts permitidos e origens CSRF de QA e homologação deixam de ficar
   hardcoded em `config/settings.py` e passam a ser definidos só no ambiente
   de cada deployment.
+- A documentação OpenAPI/Swagger deixa de exigir credencial. As rotas de
+  negócio continuam com `IsAuthenticated`.
 
 ## [1.0.0] - 2026-12-28
 
